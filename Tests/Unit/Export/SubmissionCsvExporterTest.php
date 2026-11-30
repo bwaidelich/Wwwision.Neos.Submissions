@@ -62,6 +62,7 @@ final class SubmissionCsvExporterTest extends TestCase
         yield 'minus' => ['-foo', '\'-foo'];
         yield 'at' => ['@SUM(A1)', '\'@SUM(A1)'];
         yield 'tab' => ["\tfoo", "'\tfoo"];
+        yield 'line break' => ["\n=1+1", '\'\n=1+1'];
         yield 'negative number' => ['-12.5', '-12.5'];
         yield 'plain text' => ['Hello World', 'Hello World'];
         yield 'empty' => ['', ''];
@@ -86,6 +87,28 @@ final class SubmissionCsvExporterTest extends TestCase
             '0f1b3d3e-7f1b-4a7e-8e6a-3d1c4f2a9b10,form,"Form label",preset,Label,2026-01-01T00:00:00+00:00,,false,"a ""quoted"", value \\"" with backslash"',
             $lines[1],
         );
+    }
+
+    /**
+     * Text areas are submitted with CRLF line breaks, so without escaping a single record would span multiple
+     * lines of the CSV file and break consumers that expect one record per line.
+     */
+    #[Test]
+    public function export_escapes_line_breaks_in_values(): void
+    {
+        $lines = self::export(self::submission('0f1b3d3e-7f1b-4a7e-8e6a-3d1c4f2a9b10', ['message' => "First line\r\nSecond line"]));
+
+        self::assertCount(2, $lines);
+        self::assertSame('First line\nSecond line', str_getcsv($lines[1], ',', '"', '')[8]);
+    }
+
+    #[Test]
+    public function export_escapes_carriage_returns_in_values(): void
+    {
+        $lines = self::export(self::submission('0f1b3d3e-7f1b-4a7e-8e6a-3d1c4f2a9b10', ['message' => "First line\rSecond line"]));
+
+        self::assertCount(2, $lines);
+        self::assertSame('First line\nSecond line', str_getcsv($lines[1], ',', '"', '')[8]);
     }
 
     /**

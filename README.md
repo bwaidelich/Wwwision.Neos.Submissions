@@ -238,6 +238,9 @@ The "Submissions" module underneath the "Administration" main module provides:
 The CSV export contains the fixed columns `id`, `formId`, `presetId`, `label`, `createdAt`, `archivedAt` and `protected` followed by one column per (flattened) form field. Submitted form fields that happen to have the same name as a fixed column are exported with a `data.` prefix.
 
 > [!NOTE]
+> Line breaks in submitted values (e.g. in a text area) are exported as a literal `\n` sequence, so that every record occupies exactly one line of the CSV file
+
+> [!NOTE]
 > Submitted data is user input. The backend module escapes all values and the CSV export neutralizes cells that spreadsheet applications would otherwise interpret as formulas
 
 # CLI commands
