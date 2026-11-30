@@ -83,7 +83,16 @@ final class SubmissionCsvExporter
     {
         // an empty escape character disables PHP's proprietary backslash handling (RFC 4180 compliant output,
         // and the only non-deprecated option as of PHP 8.4)
-        fputcsv($stream, $cells, self::DELIMITER, self::ENCLOSURE, '');
+        fputcsv($stream, array_map(self::escapeLineBreaks(...), $cells), self::DELIMITER, self::ENCLOSURE, '');
+    }
+
+    /**
+     * Line breaks in cell values would spread a record over multiple lines of the CSV file, which breaks consumers
+     * that expect one record per line. They are replaced with a literal "\n" sequence instead.
+     */
+    private static function escapeLineBreaks(string $cell): string
+    {
+        return str_replace("\n", '\\n', str_replace(["\r\n", "\r"], "\n", $cell));
     }
 
     /**
@@ -96,7 +105,7 @@ final class SubmissionCsvExporter
         if ($cell === '' || is_numeric($cell)) {
             return $cell;
         }
-        if (in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        if (in_array($cell[0], ['=', '+', '-', '@', "\t", "\r", "\n"], true)) {
             return "'" . $cell;
         }
         return $cell;
